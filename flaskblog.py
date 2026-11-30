@@ -10,7 +10,7 @@ from datetime import datetime
 from flask import Flask, render_template, url_for, flash, redirect, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from forms import RegistrationForm, LoginForm 
+from forms import RegistrationForm, LoginForm, PostForm 
 from flask_login import LoginManager
 #from flaskblog import login_manager
 from flask_login import LoginManager
@@ -181,4 +181,15 @@ class UpdateAccountForm(FlaskForm):
            user = User.query.filter_by(email=email.data).first()
            if user:
                raise ValidationError('That email is taken. Please choose a different one.')
+
+
+@app.route("/post/new", methods=['GET', 'POST'])
+@login_required
+def new_post():
+   form = PostForm()
+   if form.validate_on_submit():
+      flash('Your post has been created!', 'success') 
+      return redirect(url_for('home'))
+
+   return render_template('create_post.html', title='New Post', form=form) 
 
