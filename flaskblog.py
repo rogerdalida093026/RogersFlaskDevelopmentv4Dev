@@ -7,7 +7,7 @@ from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, PasswordField, SubmitField, BooleanField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
 from datetime import datetime
-from flask import Flask, render_template, url_for, flash, redirect, request
+from flask import Flask, render_template, url_for, flash, redirect, request, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 from forms import RegistrationForm, LoginForm, PostForm 
@@ -187,4 +187,15 @@ def new_post():
 def post(post_id):
    post = Post.query.get_or_404(post_id)
    return render_template('post.html', title=post.title, post=post)
+
+
+@app.route("/post/<int:post_id>/update")
+@login_required
+def update_post(post_id):
+   post = Post.query.get_or_404(post_id)
+   if post.author != current_user:
+       abort(403)
+   form = PostForm()    
+
+   return render_template('create_post.html', title='Update Post', form=form) 
 
