@@ -14,7 +14,7 @@ from datetime import datetime
 from flask import Flask, render_template, url_for, flash, redirect, request, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from forms import RegistrationForm, LoginForm, PostForm, RequestResetForm, ResetPasswordForm 
+from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm 
 from flask_login import LoginManager
 #from flaskblog import login_manager
 from flask_login import LoginManager
@@ -22,7 +22,6 @@ from flask_login import UserMixin
 from flask_login import login_user, current_user, logout_user, login_required
 from flask_mail import Mail
 from flask_mail import Message
-
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '5791628bb0b13ce0c676dfde280ba245'
@@ -39,11 +38,42 @@ login_manager.login_view = 'login'  # Where to send users who need to log in
 login_manager.login_message_category = 'info'
 
 # from init __init__.py
-app.config['MAIL_SERVER'] = 'smtp.googlemail.com'
-app.config['MAIL_PORT'] = 587
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = os.environ.get('EMAIL_USER')
-app.config['MAIL_PASSWORD'] = os.environ.get('EMAIL_PASS')
+
+# Outlook Email Configuration
+app.config["MAIL_SERVER"] = "smtp.office365.com"
+app.config["MAIL_PORT"] = 587
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USE_SSL"] = False
+app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME")
+app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD")
+app.config["MAIL_DEFAULT_SENDER"] = os.environ.get("MAIL_DEFAULT_SENDER")
+# End Outlook Email Configuration
+
+# GMail Email Configuration
+app.config["MAIL_SERVER"] = "smtp.gmail.com"
+app.config["MAIL_PORT"] = 587
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USE_SSL"] = False
+app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME")
+app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD")
+app.config["MAIL_DEFAULT_SENDER"] = os.environ.get("MAIL_DEFAULT_SENDER")
+# End GMail Email Configuration
+
+
+# From Video
+app.config["MAIL_SERVER"] = "smtp.gmail.com"  # SMTP Server
+app.config["MAIL_PORT"] = 587  # Port for TLS
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USE_SSL"] = False
+app.config["MAIL_USERNAME"] = "xxxxr.xxxxxx.ph2@gmail.com"  # Your email
+app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME")  # Your email
+app.config["MAIL_PASSWORD"] = "xxxx xxxx xxxx xxxx" # App Password Follow this 16 Digit Format, need to Turn-On the 2-Factor Authentication, and create a "Google App Password", then grab this number
+app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD")  # App password or actual password
+app.config["MAIL_DEFAULT_SENDER"] = "xxxxx.xxxxxx.ph2@gmail.com"
+app.config["MAIL_DEFAULT_SENDER"] = os.environ.get("MAIL_DEFAULT_SENDER")
+# End From Video
+
+
 mail = Mail(app)
 
 @login_manager.user_loader
@@ -59,9 +89,12 @@ class User(db.Model, UserMixin):
     posts = db.relationship('Post', backref='author', lazy=True)
 
     def get_reset_token(self, expires_sec=1800):
-        s = Serializer(app.config['SECRET_KEY'], expires_sec)
-        return s.dumps({'user_id': self.id}).decode('utf-8')
+        #s = Serializer(app.config['SECRET_KEY'], expires_sec)
+        s = Serializer(app.config['SECRET_KEY'], salt='12345')
 
+        #return s.dumps({'user_id': self.id}).decode('utf-8')
+        return s.dumps({'user_id': self.id})
+    
     @staticmethod
     def verify_reset_token(token):
         s = Serializer(app.config['SECRET_KEY'])
@@ -264,15 +297,29 @@ def user_posts(username):
 
 def send_reset_email(user):
     token = user.get_reset_token()
-    msg = Message('Password Reset Request',
-                  sender='noreply@demo.com',
-                  recipients=[user.email])
+
+    #msg = Message('Password Reset Request',
+    #              #sender='noreply@demo.com',
+    #              sender=os.environ.get("MAIL_USERNAME"),
+    #              recipients=[user.email])
+
+    msg = Message(
+        "Password Reset Request - v10b-1314", 
+        recipients=[user.email]
+    )
+    
     msg.body = f'''To reset your password, visit the following link:
 {url_for('reset_token', token=token, _external=True)}
 
 If you did not make this request then simply ignore this email and no changes will be made.
 '''
-    mail.send(msg)
+    #mail.send(msg)
+
+    try:
+        mail.send(msg)
+        return "Email sent successfully!"
+    except Exception as e:
+        return str(e)
 
 @app.route("/reset_password", methods=['GET', 'POST'])
 def reset_request():
@@ -303,4 +350,15 @@ def reset_token(token):
         flash('Your password has been updated! You are now able to log in', 'success')
         return redirect(url_for('login'))
     return render_template('reset_token.html', title='Reset Password', form=form)
+
+
+class RequestResetForm(FlaskForm):
+    email = StringField('Email',
+                        validators=[DataRequired(), Email()])
+    submit = SubmitField('Request Password Reset')
+
+    def validate_email(self, email):
+        user = User.query.filter_by(email=email.data).first()
+        if user is None:
+            raise ValidationError('There is no account with that email. You must register first.')
 

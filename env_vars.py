@@ -1,12 +1,11 @@
 import os
 
-db_user = os.environ.get('DB_USER')
-db_password = os.environ.get('DB_PASS')
-
 #from flask project
-db_user = os.environ.get('EMAIL_USER')
-db_password = os.environ.get('EMAIL_PASS')
+mail_username = os.environ.get('MAIL_USERNAME')
+mail_password = os.environ.get('MAIL_PASSWORD')
+mail_default_sender = os.environ.get("MAIL_DEFAULT_SENDER")
 
+print('MAIL_USERNAME='+mail_username)
+print('MAIL_PASSWORD='+mail_password)
+print('MAIL_DEFAULT_SENDER='+mail_default_sender)
 
-print(db_user)
-print(db_password)
