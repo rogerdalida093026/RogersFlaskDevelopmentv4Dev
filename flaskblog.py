@@ -1,6 +1,7 @@
 # v11a 2026-12-19 Added /items route
 # v11b 2026-12-19 Used Posts data in Items route
 # v11c 2026-12-20 Added New Item route
+# v11d 2026-12-20 Added ItemForm
 
 
 
@@ -20,7 +21,7 @@ from datetime import datetime
 from flask import Flask, render_template, url_for, flash, redirect, request, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm 
+from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm, ItemForm 
 from flask_login import LoginManager
 #from flaskblog import login_manager
 from flask_login import LoginManager
@@ -291,20 +292,22 @@ def new_post():
                           form=form, legend='New Post') 
 
 
+
 @app.route("/item/new", methods=['GET', 'POST'])
 @login_required
 def new_item():
-   form = PostForm()
+   form = ItemForm()   # form = PostForm()
    if form.validate_on_submit():
       #post = Post(title=form.title.data, content=form.content.data, author=current_user)
-      post = Item(title=form.title.data, content=form.content.data) 
-      db.session.add(post)
+      item = Item(title=form.title.data, content=form.content.data) 
+      db.session.add(item)
       db.session.commit()
-      flash('Your post has been created!', 'success') 
-      return redirect(url_for('home'))
+      flash('Your item has been created!', 'success') 
+      return redirect(url_for('items'))
 
-   return render_template('create_post.html', title='New Post', 
-                          form=form, legend='New Post') 
+   return render_template('create_item.html', title='New Item', 
+                          form=form, legend='New Item') 
+
 
 
 @app.route("/post/<int:post_id>")

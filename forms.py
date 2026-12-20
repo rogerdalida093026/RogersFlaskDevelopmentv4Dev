@@ -30,6 +30,11 @@ class PostForm(FlaskForm):
     content = TextAreaField('Content', validators=[DataRequired()])
     submit = SubmitField('Post')
 
+class ItemForm(FlaskForm):
+    title = StringField('Item Number', validators=[DataRequired()])
+    content = TextAreaField('Description', validators=[DataRequired()])
+    submit = SubmitField('Post')
+
 
 class ResetPasswordForm(FlaskForm):
     password = PasswordField('Password', validators=[DataRequired()])
