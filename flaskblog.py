@@ -1,4 +1,6 @@
-# 2026-12-19 Added /items route
+# v11a 2026-12-19 Added /items route
+# v11b 2026-12-19 Used Posts data in Items route
+
 
 
 import os
@@ -153,7 +155,7 @@ def home():
 @app.route("/items")
 def items():
     page = request.args.get('page', 1, type=int)
-    #posts = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=5)
+    posts2 = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=5)
     return render_template('items.html', posts=posts2)
 # * * * *  E N D    I T E M S * * * *
 # 2026-12-19 copied from home
