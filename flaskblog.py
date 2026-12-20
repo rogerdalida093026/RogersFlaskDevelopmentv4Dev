@@ -1,3 +1,6 @@
+# 2026-12-19 Added /items route
+
+
 import os
 import secrets
 #from itsdangerous import TimedJSONWebSignatureSerializer as Serializer
@@ -74,6 +77,23 @@ app.config["MAIL_DEFAULT_SENDER"] = os.environ.get("MAIL_DEFAULT_SENDER")
 # End From Video
 
 
+posts2 = [
+    {
+        'author': 'Roger Dalida',
+        'title': 'A-69874',
+        'content': 'Lenovo Laptop',
+        'date_posted': 'April 20, 2026'
+    },
+    {
+        'author': 'Roger Dalida',
+        'title': 'A-97575',
+        'content': 'Lenovo Desktop PC',
+        'date_posted': 'April 21, 2026'
+    }
+
+]
+
+
 mail = Mail(app)
 
 @login_manager.user_loader
@@ -126,6 +146,17 @@ def home():
     page = request.args.get('page', 1, type=int)
     posts = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=5)
     return render_template('home.html', posts=posts)
+
+
+# * * * *  I T E M S * * * *
+# 2026-12-19 copied from home
+@app.route("/items")
+def items():
+    page = request.args.get('page', 1, type=int)
+    #posts = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=5)
+    return render_template('items.html', posts=posts2)
+# * * * *  E N D    I T E M S * * * *
+# 2026-12-19 copied from home
 
 
 @app.route("/about")
