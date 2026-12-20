@@ -1,5 +1,6 @@
 # v11a 2026-12-19 Added /items route
 # v11b 2026-12-19 Used Posts data in Items route
+# v11c 2026-12-20 Added New Item route
 
 
 
@@ -141,6 +142,17 @@ class Post(db.Model):
         return f"Post('{self.title}', '{self.date_posted}')"
 
 
+class Item(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    content = db.Column(db.Text, nullable=False)
+    #user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    def __repr__(self):
+        return f"Item('{self.title}', '{self.date_posted}')"
+
+
 
 @app.route("/")
 @app.route("/home")
@@ -155,7 +167,7 @@ def home():
 @app.route("/items")
 def items():
     page = request.args.get('page', 1, type=int)
-    posts2 = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=5)
+    posts2 = Item.query.order_by(Item.date_posted.desc()).paginate(page=page, per_page=5)
     return render_template('items.html', posts=posts2)
 # * * * *  E N D    I T E M S * * * *
 # 2026-12-19 copied from home
@@ -270,6 +282,22 @@ def new_post():
    form = PostForm()
    if form.validate_on_submit():
       post = Post(title=form.title.data, content=form.content.data, author=current_user)
+      db.session.add(post)
+      db.session.commit()
+      flash('Your post has been created!', 'success') 
+      return redirect(url_for('home'))
+
+   return render_template('create_post.html', title='New Post', 
+                          form=form, legend='New Post') 
+
+
+@app.route("/item/new", methods=['GET', 'POST'])
+@login_required
+def new_item():
+   form = PostForm()
+   if form.validate_on_submit():
+      #post = Post(title=form.title.data, content=form.content.data, author=current_user)
+      post = Item(title=form.title.data, content=form.content.data) 
       db.session.add(post)
       db.session.commit()
       flash('Your post has been created!', 'success') 
