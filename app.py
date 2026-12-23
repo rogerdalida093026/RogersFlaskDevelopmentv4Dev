@@ -5,6 +5,7 @@
 # v12a 2026-12-21 To publish to PythonAnywhere
 # v12b 2026-12-23 To publish to Render. Installed gunicorn
 # v12c 2026-12-23 Revised the requirements.txt
+# v12d 2026-12-23 Renamed flaskblog.py to app.py
 
 
 import os
