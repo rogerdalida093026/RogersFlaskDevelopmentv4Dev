@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block content %}
+    <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Number</th>
+        <th>Description</th>
+        <th>Date Added</th>
+      </tr>
+    </thead>  
+    <tbody>
+
+    {% for post in posts.items %}
+        <tr>
+          <td> {{ post.title }} </td>
+          <td> {{ post.content }} </td>
+          <td> {{ post.date_posted.strftime('%Y-%m-%d') }} </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    </table>    
+
+    {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+      {% if page_num %}
+        {% if posts.page == page_num %}
+          <a class="btn btn-info mb-4" href="{{ url_for('home', page=page_num) }}">{{ page_num }}</a>
+        {% else %}
+          <a class="btn btn-outline-info mb-4" href="{{ url_for('home', page=page_num) }}">{{ page_num }}</a>
+        {% endif %}
+      {% else %}
+        ...
+      {% endif %}
+    {% endfor %}
+
+{% endblock content %}
+

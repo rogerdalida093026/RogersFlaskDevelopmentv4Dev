@@ -6,6 +6,7 @@
 # v12b 2026-12-23 To publish to Render. Installed gunicorn
 # v12c 2026-12-23 Revised the requirements.txt
 # v12d 2026-12-23 Renamed flaskblog.py to app.py
+# v12e 2026-12-24 Converted the layout for Items to use the Table Layout
 
 
 import os
@@ -172,7 +173,7 @@ def home():
 def items():
     page = request.args.get('page', 1, type=int)
     posts2 = Item.query.order_by(Item.date_posted.desc()).paginate(page=page, per_page=5)
-    return render_template('items.html', posts=posts2)
+    return render_template('items2.html', posts=posts2)
 # * * * *  E N D    I T E M S * * * *
 # 2026-12-19 copied from home
 
