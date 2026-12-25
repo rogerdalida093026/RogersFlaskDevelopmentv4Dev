@@ -7,6 +7,7 @@
 # v12c 2026-12-23 Revised the requirements.txt
 # v12d 2026-12-23 Renamed flaskblog.py to app.py
 # v12e 2026-12-24 Converted the layout for Items to use the Table Layout
+# v12f 2026-12-25 Changed the Items page number link from home to items
 
 
 import os
