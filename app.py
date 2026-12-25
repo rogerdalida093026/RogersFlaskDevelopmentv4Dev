@@ -9,6 +9,7 @@
 # v12e 2026-12-24 Converted the layout for Items to use the Table Layout
 # v12f 2026-12-25 Changed the Items page number link from home to items
 # v13a 2026-12-25 Added Tasks Forms
+# v13b 2026-12-25 Changed the Tasks page number link from items to tasks
 
 
 import os
@@ -166,7 +167,7 @@ class Task(db.Model):
     date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     content = db.Column(db.Text, nullable=False)
     duedate = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    priority = db.Column(db.Integer, nullable=True, default=0)
+    priority = db.Column(db.Integer, nullable=True, default=1)
     is_completed = db.Column(db.Boolean, nullable=True, default=False)
     category = db.Column(db.String(100), nullable=True)
 
