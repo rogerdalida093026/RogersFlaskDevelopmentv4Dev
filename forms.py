@@ -36,6 +36,12 @@ class ItemForm(FlaskForm):
     submit = SubmitField('Post')
 
 
+class TaskForm(FlaskForm):
+    title = StringField('Description', validators=[DataRequired()])
+    content = TextAreaField('Notes', validators=[DataRequired()])
+    submit = SubmitField('Post')
+
+
 class ResetPasswordForm(FlaskForm):
     password = PasswordField('Password', validators=[DataRequired()])
     confirm_password = PasswordField('Confirm Password',

@@ -8,6 +8,7 @@
 # v12d 2026-12-23 Renamed flaskblog.py to app.py
 # v12e 2026-12-24 Converted the layout for Items to use the Table Layout
 # v12f 2026-12-25 Changed the Items page number link from home to items
+# v13a 2026-12-25 Added Tasks Forms
 
 
 import os
@@ -26,7 +27,7 @@ from datetime import datetime
 from flask import Flask, render_template, url_for, flash, redirect, request, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm, ItemForm 
+from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm, ItemForm, TaskForm 
 from flask_login import LoginManager
 #from flaskblog import login_manager
 from flask_login import LoginManager
@@ -159,6 +160,23 @@ class Item(db.Model):
         return f"Item('{self.title}', '{self.date_posted}')"
 
 
+class Task(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    content = db.Column(db.Text, nullable=False)
+    duedate = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    priority = db.Column(db.Integer, nullable=True, default=0)
+    is_completed = db.Column(db.Boolean, nullable=True, default=False)
+    category = db.Column(db.String(100), nullable=True)
+
+    #user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    def __repr__(self):
+        return f"Item('{self.title}', '{self.date_posted}')"
+
+
+
 
 @app.route("/")
 @app.route("/home")
@@ -177,6 +195,17 @@ def items():
     return render_template('items2.html', posts=posts2)
 # * * * *  E N D    I T E M S * * * *
 # 2026-12-19 copied from home
+
+
+# * * * *  T A S K S  * * * *
+# 2026-12-25 copied from items
+@app.route("/tasks")
+def tasks():
+    page = request.args.get('page', 1, type=int)
+    posts2 = Task.query.order_by(Task.date_posted.desc()).paginate(page=page, per_page=5)
+    return render_template('tasks.html', posts=posts2)
+# * * * *  E N D    I T E M S * * * *
+# 2026-12-25 copied from items
 
 
 @app.route("/about")
@@ -313,6 +342,24 @@ def new_item():
    return render_template('create_item.html', title='New Item', 
                           form=form, legend='New Item') 
 
+
+
+@app.route("/task/new", methods=['GET', 'POST'])
+@login_required
+def new_task():
+   form = TaskForm()   # form = PostForm()
+   if form.validate_on_submit():
+      #post = Post(title=form.title.data, content=form.content.data, author=current_user)
+      #item = Item(title=form.title.data, content=form.content.data) 
+      item = Task(title=form.title.data, content=form.content.data) 
+
+      db.session.add(item)
+      db.session.commit()
+      flash('Your task has been created!', 'success') 
+      return redirect(url_for('tasks'))
+
+   return render_template('create_task.html', title='New Task', 
+                          form=form, legend='New Task') 
 
 
 @app.route("/post/<int:post_id>")
