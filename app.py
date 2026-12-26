@@ -10,7 +10,7 @@
 # v12f 2026-12-25 Changed the Items page number link from home to items
 # v13a 2026-12-25 Added Tasks Forms
 # v13b 2026-12-25 Changed the Tasks page number link from items to tasks
-
+# v13c 2026-12-26 Added Messages Forms
 
 import os
 import secrets
@@ -177,6 +177,23 @@ class Task(db.Model):
         return f"Item('{self.title}', '{self.date_posted}')"
 
 
+#2026-12-26 Copied from Task db Model
+class Message(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    content = db.Column(db.Text, nullable=False)
+    duedate = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    priority = db.Column(db.Integer, nullable=True, default=1)
+    is_completed = db.Column(db.Boolean, nullable=True, default=False)
+    category = db.Column(db.String(100), nullable=True)
+
+    #user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+
+    def __repr__(self):
+        return f"Item('{self.title}', '{self.date_posted}')"
+#2026-12-26 Copied from Task db Model
+
 
 
 @app.route("/")
@@ -205,6 +222,17 @@ def tasks():
     page = request.args.get('page', 1, type=int)
     posts2 = Task.query.order_by(Task.date_posted.desc()).paginate(page=page, per_page=5)
     return render_template('tasks.html', posts=posts2)
+# * * * *  E N D    I T E M S * * * *
+# 2026-12-25 copied from items
+
+
+# * * * *  T A S K S  * * * *
+# 2026-12-25 copied from items
+@app.route("/messages")
+def messages():
+    page = request.args.get('page', 1, type=int)
+    posts2 = Message.query.order_by(Message.date_posted.desc()).paginate(page=page, per_page=5)
+    return render_template('messages.html', posts=posts2)
 # * * * *  E N D    I T E M S * * * *
 # 2026-12-25 copied from items
 
@@ -353,6 +381,24 @@ def new_task():
       #post = Post(title=form.title.data, content=form.content.data, author=current_user)
       #item = Item(title=form.title.data, content=form.content.data) 
       item = Task(title=form.title.data, content=form.content.data) 
+
+      db.session.add(item)
+      db.session.commit()
+      flash('Your task has been created!', 'success') 
+      return redirect(url_for('tasks'))
+
+   return render_template('create_task.html', title='New Task', 
+                          form=form, legend='New Task') 
+
+
+@app.route("/message/new", methods=['GET', 'POST'])
+@login_required
+def new_message():
+   form = TaskForm()   # form = PostForm()
+   if form.validate_on_submit():
+      #post = Post(title=form.title.data, content=form.content.data, author=current_user)
+      #item = Item(title=form.title.data, content=form.content.data) 
+      item = Message(title=form.title.data, content=form.content.data) 
 
       db.session.add(item)
       db.session.commit()

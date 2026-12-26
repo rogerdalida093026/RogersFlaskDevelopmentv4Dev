@@ -11,16 +11,16 @@
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='main.css') }}">
 
     {% if title %}
-        <title>Inventory v13b - {{ title }}</title>
+        <title>Inventory v13c - {{ title }}</title>
     {% else %}
-        <title>Inventory v13b</title>
+        <title>Inventory v13c</title>
     {% endif %}
 </head>
 <body>
     <header class="site-header">
       <nav class="navbar navbar-expand-md navbar-dark bg-steel fixed-top">
         <div class="container">
-          <a class="navbar-brand mr-4" href="/">Inventory v13b</a>
+          <a class="navbar-brand mr-4" href="/">Inventory v13c</a>
           <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarToggle" aria-controls="navbarToggle" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
@@ -30,6 +30,7 @@
               <a class="nav-item nav-link" href="{{ url_for('about') }}">About</a>
               <a class="nav-item nav-link" href="{{ url_for('items') }}">Items</a>
               <a class="nav-item nav-link" href="{{ url_for('tasks') }}">Tasks</a>
+              <a class="nav-item nav-link" href="{{ url_for('messages') }}">Messages</a>
             </div>
             <!-- Navbar Right Side -->
             <div class="navbar-nav">
@@ -37,6 +38,7 @@
                 <a class="nav-item nav-link" href="{{ url_for('new_post') }}">New Post</a>
                 <a class="nav-item nav-link" href="{{ url_for('new_item') }}">New Item</a>
                 <a class="nav-item nav-link" href="{{ url_for('new_task') }}">New Task</a>
+                <a class="nav-item nav-link" href="{{ url_for('new_message') }}">New Message</a>
                 <a class="nav-item nav-link" href="{{ url_for('account') }}">Account</a>
                 <a class="nav-item nav-link" href="{{ url_for('logout') }}">Logout</a>
               {% else %}
