@@ -11,6 +11,8 @@
 # v13a 2026-12-25 Added Tasks Forms
 # v13b 2026-12-25 Changed the Tasks page number link from items to tasks
 # v13c 2026-12-26 Added Messages Forms
+# v13d 2026-12-26 Added create_message.html
+
 
 import os
 import secrets
@@ -28,7 +30,7 @@ from datetime import datetime
 from flask import Flask, render_template, url_for, flash, redirect, request, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
-from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm, ItemForm, TaskForm 
+from forms import RegistrationForm, LoginForm, PostForm, ResetPasswordForm, ItemForm, TaskForm, MessageForm 
 from flask_login import LoginManager
 #from flaskblog import login_manager
 from flask_login import LoginManager
@@ -226,14 +228,14 @@ def tasks():
 # 2026-12-25 copied from items
 
 
-# * * * *  T A S K S  * * * *
+# * * * *  M E S S A G E S   * * * *
 # 2026-12-25 copied from items
 @app.route("/messages")
 def messages():
     page = request.args.get('page', 1, type=int)
     posts2 = Message.query.order_by(Message.date_posted.desc()).paginate(page=page, per_page=5)
     return render_template('messages.html', posts=posts2)
-# * * * *  E N D    I T E M S * * * *
+# * * * *  E N D    M E S S A G E S * * * *
 # 2026-12-25 copied from items
 
 
@@ -394,7 +396,7 @@ def new_task():
 @app.route("/message/new", methods=['GET', 'POST'])
 @login_required
 def new_message():
-   form = TaskForm()   # form = PostForm()
+   form = MessageForm()   # form = PostForm()
    if form.validate_on_submit():
       #post = Post(title=form.title.data, content=form.content.data, author=current_user)
       #item = Item(title=form.title.data, content=form.content.data) 
@@ -402,11 +404,12 @@ def new_message():
 
       db.session.add(item)
       db.session.commit()
-      flash('Your task has been created!', 'success') 
-      return redirect(url_for('tasks'))
+      flash('Your message has been created!', 'success') 
+      return redirect(url_for('messages'))
 
-   return render_template('create_task.html', title='New Task', 
-                          form=form, legend='New Task') 
+   return render_template('create_message.html', title='New Message', 
+                          form=form, legend='New Message') 
+
 
 
 @app.route("/post/<int:post_id>")
